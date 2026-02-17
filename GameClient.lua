@@ -1,19 +1,28 @@
 --[[
     LocalScript: GameClient
-    Location: StarterGui (inside ScreenGui)
+    Location: StarterGui > ScreenGui (Your manually created ScreenGui)
     
-    Handles:
-    - Modern UI generation
-    - Pack opening animations
-    - Inventory display
-    - User input
+    This script DOES NOT create any UI elements.
+    You must create all UI elements manually in Roblox Studio first.
+    
+    Required UI Elements (create these in your ScreenGui):
+    - SummonButton (TextButton)
+    - LimitedSummonButton (TextButton)
+    - InventoryButton (TextButton)
+    - CurrencyLabel (TextLabel)
+    - GemsLabel (TextLabel)
+    - PityLabel (TextLabel)
+    - CurrentEraLabel (TextLabel)
+    - TimerLabel (TextLabel)
+    - InventoryFrame (Frame with Visible = false)
+    - InventoryFrame > ScrollFrame (ScrollingFrame with UIGridLayout)
+    - InventoryFrame > CloseButton (TextButton)
 ]]
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -25,20 +34,19 @@ local SummonRemote = RemotesFolder:WaitForChild("Summon")
 local GetRotationStateRemote = RemotesFolder:WaitForChild("GetRotationState")
 local GetPlayerDataRemote = RemotesFolder:WaitForChild("GetPlayerData")
 
--- UI References (will be set after finding elements)
+-- UI References (must exist in your manually-created ScreenGui)
 local ScreenGui = script.Parent
-local CurrencyLabel
-local GemsLabel
-local PityLabel
-local SummonButton
-local LimitedSummonButton
-local InventoryButton
-local CurrentEraLabel
-local TimerLabel
-local CardDisplayFrame
-local InventoryFrame
-local FilterGenDropdown
-local FilterRarityDropdown
+local CurrencyLabel = ScreenGui:WaitForChild("CurrencyLabel")
+local GemsLabel = ScreenGui:WaitForChild("GemsLabel")
+local PityLabel = ScreenGui:WaitForChild("PityLabel")
+local SummonButton = ScreenGui:WaitForChild("SummonButton")
+local LimitedSummonButton = ScreenGui:WaitForChild("LimitedSummonButton")
+local InventoryButton = ScreenGui:WaitForChild("InventoryButton")
+local CurrentEraLabel = ScreenGui:WaitForChild("CurrentEraLabel")
+local TimerLabel = ScreenGui:WaitForChild("TimerLabel")
+local InventoryFrame = ScreenGui:WaitForChild("InventoryFrame")
+local CloseButton = InventoryFrame:WaitForChild("CloseButton")
+local ScrollFrame = InventoryFrame:WaitForChild("ScrollFrame")
 
 -- Player data cache
 local PlayerData = {
@@ -107,23 +115,17 @@ local function UpdatePlayerData()
         PlayerData.Inventory = result.Inventory
         
         -- Update UI
-        if CurrencyLabel then
-            CurrencyLabel.Text = "💰 " .. PlayerData.Currency
-        end
-        if GemsLabel then
-            GemsLabel.Text = "💎 " .. PlayerData.Gems
-        end
-        if PityLabel then
-            PityLabel.Text = "Pity: " .. PlayerData.PityCounter .. "/70"
-            
-            -- Add glow effect if pity > 60
-            if PlayerData.PityCounter > 60 then
-                PityLabel.TextColor3 = COLORS.Legendary
-                PityLabel.Font = Enum.Font.GothamBold
-            else
-                PityLabel.TextColor3 = COLORS.Text
-                PityLabel.Font = Enum.Font.Gotham
-            end
+        CurrencyLabel.Text = "💰 " .. PlayerData.Currency
+        GemsLabel.Text = "💎 " .. PlayerData.Gems
+        PityLabel.Text = "Pity: " .. PlayerData.PityCounter .. "/70"
+        
+        -- Add glow effect if pity > 60
+        if PlayerData.PityCounter > 60 then
+            PityLabel.TextColor3 = COLORS.Legendary
+            PityLabel.Font = Enum.Font.GothamBold
+        else
+            PityLabel.TextColor3 = COLORS.Text
+            PityLabel.Font = Enum.Font.Gotham
         end
     end
 end
@@ -139,9 +141,7 @@ local function UpdateRotationState()
         RotationState.TimeRemaining = result.TimeRemaining
         
         -- Update UI
-        if CurrentEraLabel then
-            CurrentEraLabel.Text = "Current Era: " .. RotationState.CurrentGeneration
-        end
+        CurrentEraLabel.Text = "Current Era: " .. RotationState.CurrentGeneration
     end
 end
 
@@ -346,9 +346,9 @@ end
 
 -- Summon button handler
 local function OnSummonClicked(bannerType)
-    -- Disable button during animation
-    if SummonButton then SummonButton.Active = false end
-    if LimitedSummonButton then LimitedSummonButton.Active = false end
+    -- Disable buttons during animation
+    SummonButton.Active = false
+    LimitedSummonButton.Active = false
     
     local success, result = pcall(function()
         return SummonRemote:InvokeServer(bannerType)
@@ -361,39 +361,35 @@ local function OnSummonClicked(bannerType)
             UpdatePlayerData()
             
             -- Re-enable buttons
-            if SummonButton then SummonButton.Active = true end
-            if LimitedSummonButton then LimitedSummonButton.Active = true end
+            SummonButton.Active = true
+            LimitedSummonButton.Active = true
         end)
     else
         warn("Summon failed: " .. tostring(result.Message))
         -- Re-enable buttons
-        if SummonButton then SummonButton.Active = true end
-        if LimitedSummonButton then LimitedSummonButton.Active = true end
+        SummonButton.Active = true
+        LimitedSummonButton.Active = true
     end
 end
 
 -- Display inventory
 local function ShowInventory()
-    if not InventoryFrame then return end
-    
     InventoryFrame.Visible = true
     
-    -- Clear existing cards
-    for _, child in ipairs(InventoryFrame:GetChildren()) do
+    -- Clear existing cards in ScrollFrame
+    for _, child in ipairs(ScrollFrame:GetChildren()) do
         if child:IsA("Frame") and child.Name == "IdolCard" then
             child:Destroy()
         end
     end
     
-    -- Create grid
-    local scrollFrame = InventoryFrame:FindFirstChild("ScrollFrame")
-    if not scrollFrame then return end
-    
+    -- Create cards in ScrollFrame
     for i, inventoryItem in ipairs(PlayerData.Inventory) do
         local idol = CardDatabase:GetIdolById(inventoryItem.IdolId)
         if idol then
-            local card = CreateIdolCard(idol, scrollFrame)
-            card.Size = UDim2.fromScale(0.22, 0.35)
+            local card = CreateIdolCard(idol, ScrollFrame)
+            -- Size will be controlled by UIGridLayout in your manual setup
+            card.Size = UDim2.fromScale(0.95, 0.95) -- GridLayout will handle actual size
         end
     end
 end
@@ -404,9 +400,7 @@ spawn(function()
         wait(1)
         if RotationState.TimeRemaining > 0 then
             RotationState.TimeRemaining = RotationState.TimeRemaining - 1
-            if TimerLabel then
-                TimerLabel.Text = "⏱️ " .. FormatTime(RotationState.TimeRemaining)
-            end
+            TimerLabel.Text = "⏱️ " .. FormatTime(RotationState.TimeRemaining)
         else
             -- Rotation ended, fetch new state
             UpdateRotationState()
@@ -419,34 +413,22 @@ wait(1)
 UpdatePlayerData()
 UpdateRotationState()
 
--- Connect UI elements (assuming they exist in the ScreenGui)
--- You'll need to create these in Roblox Studio first
-SummonButton = ScreenGui:FindFirstChild("SummonButton", true)
-LimitedSummonButton = ScreenGui:FindFirstChild("LimitedSummonButton", true)
-InventoryButton = ScreenGui:FindFirstChild("InventoryButton", true)
-CurrencyLabel = ScreenGui:FindFirstChild("CurrencyLabel", true)
-GemsLabel = ScreenGui:FindFirstChild("GemsLabel", true)
-PityLabel = ScreenGui:FindFirstChild("PityLabel", true)
-CurrentEraLabel = ScreenGui:FindFirstChild("CurrentEraLabel", true)
-TimerLabel = ScreenGui:FindFirstChild("TimerLabel", true)
-InventoryFrame = ScreenGui:FindFirstChild("InventoryFrame", true)
+-- Connect button events
+SummonButton.MouseButton1Click:Connect(function()
+    OnSummonClicked("Main")
+end)
 
-if SummonButton then
-    SummonButton.MouseButton1Click:Connect(function()
-        OnSummonClicked("Main")
-    end)
-end
+LimitedSummonButton.MouseButton1Click:Connect(function()
+    OnSummonClicked("Limited")
+end)
 
-if LimitedSummonButton then
-    LimitedSummonButton.MouseButton1Click:Connect(function()
-        OnSummonClicked("Limited")
-    end)
-end
+InventoryButton.MouseButton1Click:Connect(function()
+    ShowInventory()
+end)
 
-if InventoryButton then
-    InventoryButton.MouseButton1Click:Connect(function()
-        ShowInventory()
-    end)
-end
+CloseButton.MouseButton1Click:Connect(function()
+    InventoryFrame.Visible = false
+end)
 
 print("GameClient initialized successfully")
+print("✅ All UI elements connected")

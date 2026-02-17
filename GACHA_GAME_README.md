@@ -18,8 +18,9 @@ A fully modular, production-ready gacha game system for Roblox featuring time-ba
 - **Stats System**: HP, Vocal, Dance, Charisma
 - **Concepts**: Girl Crush, Cute, Elegant
 
-### 🎨 Modern UI
-- **Mobile-Optimized**: UDim2.fromScale scaling
+### 🎨 Modern UI (Manual Creation)
+- **No Script-Generated UI**: You design everything manually in Studio
+- **Full Creative Control**: Position, colors, and sizes are your choice
 - **Animated Pack Opening**: Shake → Flash → Card Reveal with elastic easing
 - **Rarity Effects**: Gold borders for Legendary, rainbow gradients for Mythic
 - **Real-Time Countdown**: Shows time until next banner rotation
@@ -43,11 +44,11 @@ A fully modular, production-ready gacha game system for Roblox featuring time-ba
 ├── GameServer.lua             → ServerScriptService Script
 │   └── Handles rotation, pity, DataStore, RemoteFunctions
 │
-├── GameClient.lua             → StarterGui LocalScript
-│   └── UI interactions, animations, client-side logic
+├── GameClient.lua             → StarterGui LocalScript (inside your ScreenGui)
+│   └── Connects to your manual UI, animations, client logic
 │
-├── UI_QUICK_SETUP.lua         → Helper script for UI generation
-│   └── Auto-creates ScreenGui structure (one-time use)
+├── MANUAL_UI_GUIDE.md         → Step-by-step manual UI creation guide
+│   └── How to create all UI elements in Roblox Studio
 │
 ├── SETUP_INSTRUCTIONS.md      → Detailed installation guide
 │   └── Step-by-step setup process
@@ -68,15 +69,13 @@ A fully modular, production-ready gacha game system for Roblox featuring time-ba
 4. GameClient.lua → Inside the ScreenGui (as LocalScript)
 ```
 
-### 2. Create UI
-**Option A - Automatic (Recommended):**
-- Place `UI_QUICK_SETUP.lua` in StarterGui as LocalScript
-- Run game once in Play Solo
-- Copy generated ScreenGui to StarterGui
-- Delete the setup script
-
-**Option B - Manual:**
-- Follow the detailed structure in `SETUP_INSTRUCTIONS.md`
+### 2. Create UI Manually
+**You must create all UI elements manually in Roblox Studio:**
+- Follow the guide in `MANUAL_UI_GUIDE.md`
+- Position buttons on the **left side**
+- Position currency labels on the **bottom left**
+- Design colors and sizes to your preference
+- The script will automatically connect to your UI elements
 
 ### 3. Enable DataStore
 - Go to Game Settings → Security

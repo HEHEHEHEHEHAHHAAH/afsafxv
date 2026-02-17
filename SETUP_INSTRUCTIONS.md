@@ -48,18 +48,23 @@ This is a complete modular gacha game framework for Roblox with:
 4. Delete the default code
 5. Copy and paste the entire contents of **GameServer.lua**
 
-### Step 3: Create the ScreenGui Structure
+### Step 3: Create the ScreenGui and UI Elements Manually
 1. Go to **StarterGui**
 2. Insert a **ScreenGui**
-3. Rename it to **"GachaGameUI"**
-4. Follow the UI structure below (next section)
+3. Rename it to **"GachaGameUI"** (or any name)
+4. **Manually create all UI elements** following **MANUAL_UI_GUIDE.md**
+5. Position buttons on the **left side**
+6. Position currency labels on the **bottom left**
+7. Design colors and sizes to your preference
 
 ### Step 4: Create the Client Script
-1. Inside the **ScreenGui** you just created
+1. Inside the **ScreenGui** you created
 2. Insert a **LocalScript**
 3. Rename it to **"GameClient"**
 4. Delete the default code
 5. Copy and paste the entire contents of **GameClient.lua**
+
+**Note:** The script will automatically connect to your manually-created UI elements by name.
 
 ---
 
